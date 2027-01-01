@@ -1,0 +1,80 @@
+.calendar-controls {
+  display: flex;
+  gap: 8px;
+  padding: 12px 12px 0;
+}
+
+.calendar-viewport {
+  display: flex;
+  gap: 12px;
+  padding: 12px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+}
+
+.calendar-viewport::-webkit-scrollbar {
+  display: none; /* Chrome / Chromebook / Safari */
+}
+
+.calendar-viewport.is-dragging {
+  cursor: grabbing;
+  scroll-snap-type: none;
+  user-select: none;
+}
+
+.month-card {
+  flex: 0 0 calc((100% - 24px) / 3); /* gap 12px × 2 = 24px を引いて3等分 */
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+.month-title {
+  font-weight: bold;
+  text-align: center;
+  margin-bottom: 6px;
+}
+
+.weekdays,
+.days-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  text-align: center;
+}
+
+.weekdays {
+  font-size: 12px;
+  opacity: 0.7;
+  margin-bottom: 4px;
+}
+
+.day-cell {
+  padding: 6px 0;
+  border-radius: 4px;
+  background: #f5f5f5;
+}
+
+.day-cell.is-empty {
+  background: transparent;
+}
+
+.weekdays div:first-child,
+.day-cell.is-sunday:not(.is-empty) {
+  color: #c62828;
+}
+
+.weekdays div:last-child,
+.day-cell.is-saturday:not(.is-empty) {
+  color: #1565c0;
+}
+
+.day-cell.is-today {
+  background: #fff3cd;
+  outline: 2px solid #f59e0b;
+  font-weight: bold;
+}
+
+.day-cell.is-other-month {
+  opacity: 0.35;
+  background: transparent;
+}
