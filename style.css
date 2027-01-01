@@ -78,3 +78,51 @@
   opacity: 0.35;
   background: transparent;
 }
+
+@media (max-width: 768px) {
+  .calendar-viewport {
+    flex-direction: column;
+    gap: 8px;
+    padding: 8px;
+    height: calc(100dvh - 56px); /* ボタン行を引いた高さ */
+    overflow-x: hidden;
+    overflow-y: auto;
+    scroll-snap-type: y mandatory;
+  }
+
+  .month-card {
+    flex: 0 0 calc((100% - 16px) / 3); /* gap 8px × 2 = 16px */
+    min-height: 0;
+    padding: 4px 6px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+
+  .month-title {
+    font-size: 12px;
+    margin-bottom: 2px;
+  }
+
+  .weekdays {
+    font-size: 10px;
+    margin-bottom: 2px;
+  }
+
+  .days-grid {
+    flex: 1;
+    min-height: 0;
+    grid-template-rows: repeat(6, 1fr); /* 6週を均等に詰める */
+    gap: 2px;
+  }
+
+  .day-cell {
+    padding: 0;
+    font-size: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+}
