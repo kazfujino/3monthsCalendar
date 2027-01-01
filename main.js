@@ -42,19 +42,40 @@ function buildMonthGrid(year, month) {
 }
 
 const WEEKDAYS = ['日', '月', '火', '水', '木', '金', '土'];
-// 例：2027年の祝日（必要に応じて毎年追加・更新）
-const JP_HOLIDAYS = new Set([
-  '2027-01-01', // 元日
-  '2027-01-11', // 成人の日
-  '2027-02-11', // 建国記念の日
-  '2027-02-23', // 天皇誕生日
-  '2027-03-21', // 春分の日
-  '2027-03-22', // 振替休日
-  '2027-04-29', // 昭和の日
-  '2027-05-03', // 憲法記念日
-  '2027-05-04', // みどりの日
-  '2027-05-05', // こどもの日
-]);
+let jpHolidays = new Set();
+
+function normalizeCsvDate(raw) {
+  const parts = raw.trim().split(/[/-]/);
+  if (parts.length !== 3) return null;
+  const [y, m, d] = parts;
+  return `${y}-${m.padStart(2, '0')}-${d.padStart(2, '0')}`;
+}
+
+async function loadHolidaysCsv() {
+  try {
+    const res = await fetch('./syukujitsu.csv', { cache: 'no-cache' });
+    if (!res.ok) return;
+
+    const buffer = await res.arrayBuffer();
+    const text = new TextDecoder('shift-jis').decode(buffer);
+    const lines = text.split(/\r?\n/);
+
+    const nextSet = new Set();
+    for (let i = 1; i < lines.length; i++) {
+      const line = lines[i].trim();
+      if (!line) continue;
+      const [dateCol] = line.split(',');
+      const key = normalizeCsvDate(dateCol);
+      if (key) nextSet.add(key);
+    }
+
+    jpHolidays = nextSet;
+    renderMonthRange(now.getFullYear(), now.getMonth(), RADIUS);
+    restoreScrollPosition(); // 今のスクロール位置復元処理
+  } catch (e) {
+    // 取得失敗時はそのまま表示
+  }
+}
 
 function renderMonthCard(year, month) {
   const card = document.createElement('div');
@@ -89,7 +110,7 @@ function renderMonthCard(year, month) {
     const dateKey = formatDateKey(cellData.year, cellData.month, cellData.day);
     cell.dataset.date = dateKey;
 
-    if (JP_HOLIDAYS.has(dateKey)) {
+    if (jpHolidays.has(dateKey)) {
       cell.classList.add('is-holiday');
     }
 
@@ -157,11 +178,26 @@ function getStepSize(viewport) {
   return (isVerticalMode() ? rect.height : rect.width) + gap;
 }
 
+function applyInitialScroll() {
+  const initialOffset = getCenterTodayScrollOffset();
+  if (isVerticalMode()) {
+    viewport.scrollTop = initialOffset;
+  } else {
+    viewport.scrollLeft = initialOffset;
+  }
+}
+
 const todayKey = getTodayKey();
 const RADIUS = 6;
 const now = new Date();
 const viewport = document.querySelector('.calendar-viewport');
 renderMonthRange(now.getFullYear(), now.getMonth(), RADIUS);
+applyInitialScroll();
+
+loadHolidaysCsv().then(() => {
+  renderMonthRange(now.getFullYear(), now.getMonth(), RADIUS);
+  applyInitialScroll();
+});
 
 function getCenterTodayScrollOffset() {
   return getStepSize(viewport) * (RADIUS - 1);
