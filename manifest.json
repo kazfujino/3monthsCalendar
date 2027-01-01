@@ -1,0 +1,9 @@
+{
+  "name": "3ヶ月カレンダー",
+  "short_name": "3ヶ月暦",
+  "start_url": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff"
+}
