@@ -42,6 +42,19 @@ function buildMonthGrid(year, month) {
 }
 
 const WEEKDAYS = ['日', '月', '火', '水', '木', '金', '土'];
+// 例：2027年の祝日（必要に応じて毎年追加・更新）
+const JP_HOLIDAYS = new Set([
+  '2027-01-01', // 元日
+  '2027-01-11', // 成人の日
+  '2027-02-11', // 建国記念の日
+  '2027-02-23', // 天皇誕生日
+  '2027-03-21', // 春分の日
+  '2027-03-22', // 振替休日
+  '2027-04-29', // 昭和の日
+  '2027-05-03', // 憲法記念日
+  '2027-05-04', // みどりの日
+  '2027-05-05', // こどもの日
+]);
 
 function renderMonthCard(year, month) {
   const card = document.createElement('div');
@@ -75,6 +88,10 @@ function renderMonthCard(year, month) {
 
     const dateKey = formatDateKey(cellData.year, cellData.month, cellData.day);
     cell.dataset.date = dateKey;
+
+    if (JP_HOLIDAYS.has(dateKey)) {
+      cell.classList.add('is-holiday');
+    }
 
     if (!cellData.isCurrentMonth) {
       cell.classList.add('is-other-month');
