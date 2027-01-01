@@ -125,12 +125,19 @@ function renderMonthRange(baseYear, baseMonth, radius = 6) {
   }
 }
 
-function getStepWidth(viewport) {
+const mobileQuery = window.matchMedia('(max-width: 768px)');
+
+function isVerticalMode() {
+  return mobileQuery.matches;
+}
+
+function getStepSize(viewport) {
   const firstCard = viewport.querySelector('.month-card');
   if (!firstCard) return 0;
-  
+
   const gap = parseFloat(getComputedStyle(viewport).gap) || 0;
-  return firstCard.getBoundingClientRect().width + gap;
+  const rect = firstCard.getBoundingClientRect();
+  return (isVerticalMode() ? rect.height : rect.width) + gap;
 }
 
 const todayKey = getTodayKey();
@@ -139,56 +146,80 @@ const now = new Date();
 const viewport = document.querySelector('.calendar-viewport');
 renderMonthRange(now.getFullYear(), now.getMonth(), RADIUS);
 
-function getCenterTodayScrollLeft() {
-  // 今月（インデックス RADIUS）を中央にするため、左端は RADIUS - 1 枚目にする
-  return getStepWidth(viewport) * (RADIUS - 1);
+function getCenterTodayScrollOffset() {
+  return getStepSize(viewport) * (RADIUS - 1);
+}
+
+function scrollToAxis(targetOffset, behavior = 'smooth') {
+  if (isVerticalMode()) {
+    viewport.scrollTo({ top: targetOffset, behavior });
+  } else {
+    viewport.scrollTo({ left: targetOffset, behavior });
+  }
+}
+
+function scrollByAxis(delta, behavior = 'smooth') {
+  if (isVerticalMode()) {
+    viewport.scrollBy({ top: delta, behavior });
+  } else {
+    viewport.scrollBy({ left: delta, behavior });
+  }
 }
 
 const prevBtn = document.querySelector('.prev-btn');
 const nextBtn = document.querySelector('.next-btn');
 const todayBtn = document.querySelector('.today-btn');
 
-// 初期表示で今月を真ん中に（アニメなしで即セット）
-viewport.scrollLeft = getCenterTodayScrollLeft();
+// 初期表示で今月を真ん中に（縦横どちらでも対応）
+const initialOffset = getCenterTodayScrollOffset();
+if (isVerticalMode()) {
+  viewport.scrollTop = initialOffset;
+} else {
+  viewport.scrollLeft = initialOffset;
+}
 
-// 「今月」ボタンも真ん中に戻す
 todayBtn.addEventListener('click', () => {
-  viewport.scrollTo({ left: getCenterTodayScrollLeft(), behavior: 'smooth' });
+  scrollToAxis(getCenterTodayScrollOffset(), 'smooth');
 });
 
 prevBtn.addEventListener('click', () => {
-  viewport.scrollBy({ left: -getStepWidth(viewport), behavior: 'smooth' });
+  scrollByAxis(-getStepSize(viewport), 'smooth');
 });
 
 nextBtn.addEventListener('click', () => {
-  viewport.scrollBy({ left: getStepWidth(viewport), behavior: 'smooth' });
+  scrollByAxis(getStepSize(viewport), 'smooth');
 });
 
 let isPointerDown = false;
 let isDragging = false;
-let startX = 0;
-let startScrollLeft = 0;
+let startPos = 0;
+let startScroll = 0;
 const DRAG_THRESHOLD = 5;
 
 viewport.addEventListener('mousedown', (e) => {
-  if (e.button !== 0) return; // 左クリックのみ
+  if (e.button !== 0) return;
   isPointerDown = true;
   isDragging = false;
-  startX = e.clientX;
-  startScrollLeft = viewport.scrollLeft;
+  startPos = isVerticalMode() ? e.clientY : e.clientX;
+  startScroll = isVerticalMode() ? viewport.scrollTop : viewport.scrollLeft;
 });
 
 window.addEventListener('mousemove', (e) => {
   if (!isPointerDown) return;
 
-  const deltaX = e.clientX - startX;
-  if (!isDragging && Math.abs(deltaX) > DRAG_THRESHOLD) {
+  const currentPos = isVerticalMode() ? e.clientY : e.clientX;
+  const delta = currentPos - startPos;
+  if (!isDragging && Math.abs(delta) > DRAG_THRESHOLD) {
     isDragging = true;
     viewport.classList.add('is-dragging');
   }
 
   if (isDragging) {
-    viewport.scrollLeft = startScrollLeft - deltaX;
+    if (isVerticalMode()) {
+      viewport.scrollTop = startScroll - delta;
+    } else {
+      viewport.scrollLeft = startScroll - delta;
+    }
   }
 });
 
@@ -197,7 +228,6 @@ function endDrag() {
   isPointerDown = false;
   viewport.classList.remove('is-dragging');
 
-  // クリックとドラッグの切り分け用フラグを次フレームでリセット
   requestAnimationFrame(() => {
     isDragging = false;
   });
