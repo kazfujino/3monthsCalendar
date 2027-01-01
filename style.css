@@ -59,7 +59,8 @@
 }
 
 .weekdays div:first-child,
-.day-cell.is-sunday:not(.is-empty) {
+.day-cell.is-sunday:not(.is-empty),
+.day-cell.is-holiday {
   color: #c62828;
 }
 
